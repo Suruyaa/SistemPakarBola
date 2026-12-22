@@ -1,0 +1,395 @@
+[
+  {
+    "nama": "Erling Haaland",
+    "kaki_dominan": "kiri",
+    "is_dummy": true,
+    "posisi_asli": "STRIKER",
+    "hasil": {
+      "TINGGI": 194,
+      "KECEPATAN": 4.02,
+      "AKSELERASI": 1.72,
+      "STAMINA": 3100,
+      "LOMPAT": 68,
+      "DRIBBLING": 10.2,
+      "PASSING": 6,
+      "SHOOTING": 10,
+      "DUEL_FISIK": 10,
+      "HEADING": 9
+    }
+  },
+  {
+    "nama": "Kylian Mbappé",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "STRIKER",
+    "hasil": {
+      "TINGGI": 178,
+      "KECEPATAN": 4.02,
+      "AKSELERASI": 1.72,
+      "STAMINA": 3100,
+      "LOMPAT": 60,
+      "DRIBBLING": 9.4,
+      "PASSING": 7,
+      "SHOOTING": 10,
+      "DUEL_FISIK": 8,
+      "HEADING": 7
+    }
+  },
+  {
+    "nama": "Harry Kane",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "STRIKER",
+    "hasil": {
+      "TINGGI": 188,
+      "KECEPATAN": 4.45,
+      "AKSELERASI": 1.95,
+      "STAMINA": 3000,
+      "LOMPAT": 62,
+      "DRIBBLING": 10.5,
+      "PASSING": 8,
+      "SHOOTING": 10,
+      "DUEL_FISIK": 9,
+      "HEADING": 9
+    }
+  },
+  {
+    "nama": "Vinícius Júnior",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "WINGER",
+    "hasil": {
+      "TINGGI": 176,
+      "KECEPATAN": 3.92,
+      "AKSELERASI": 1.65,
+      "STAMINA": 3250,
+      "LOMPAT": 58,
+      "DRIBBLING": 8.1,
+      "PASSING": 7,
+      "SHOOTING": 8,
+      "DUEL_FISIK": 4,
+      "HEADING": 3
+    }
+  },
+  {
+    "nama": "Bukayo Saka",
+    "kaki_dominan": "kiri",
+    "is_dummy": true,
+    "posisi_asli": "WINGER",
+    "hasil": {
+      "TINGGI": 178,
+      "KECEPATAN": 4.02,
+      "AKSELERASI": 1.70,
+      "STAMINA": 3300,
+      "LOMPAT": 56,
+      "DRIBBLING": 8.3,
+      "PASSING": 8,
+      "SHOOTING": 8,
+      "DUEL_FISIK": 5,
+      "HEADING": 4
+    }
+  },
+  {
+    "nama": "Lamine Yamal",
+    "kaki_dominan": "kiri",
+    "is_dummy": true,
+    "posisi_asli": "WINGER",
+    "hasil": {
+      "TINGGI": 178,
+      "KECEPATAN": 4.05,
+      "AKSELERASI": 1.69,
+      "STAMINA": 3100,
+      "LOMPAT": 54,
+      "DRIBBLING": 8.2,
+      "PASSING": 8,
+      "SHOOTING": 8,
+      "DUEL_FISIK": 4,
+      "HEADING": 3
+    }
+  },
+  {
+    "nama": "Kevin De Bruyne",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "GELANDANG_SERANG",
+    "hasil": {
+      "TINGGI": 181,
+      "KECEPATAN": 4.35,
+      "AKSELERASI": 1.90,
+      "STAMINA": 3200,
+      "LOMPAT": 50,
+      "DRIBBLING": 8.8,
+      "PASSING": 10,
+      "SHOOTING": 8,
+      "VISI": 10,
+      "DUEL_FISIK": 5,
+      "HEADING": 4
+    }
+  },
+  {
+    "nama": "Jude Bellingham",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "GELANDANG_SERANG",
+    "hasil": {
+      "TINGGI": 186,
+      "KECEPATAN": 4.30,
+      "AKSELERASI": 1.88,
+      "STAMINA": 3400,
+      "LOMPAT": 62,
+      "DRIBBLING": 8.8,
+      "PASSING": 10,
+      "SHOOTING": 8,
+      "VISI": 10,
+      "DUEL_FISIK": 7,
+      "HEADING": 6
+    }
+  },
+  {
+    "nama": "Martin Ødegaard",
+    "kaki_dominan": "kiri",
+    "is_dummy": true,
+    "posisi_asli": "GELANDANG_SERANG",
+    "hasil": {
+      "TINGGI": 178,
+      "KECEPATAN": 4.28,
+      "AKSELERASI": 1.82,
+      "STAMINA": 3350,
+      "LOMPAT": 48,
+      "DRIBBLING": 8.6,
+      "PASSING": 10,
+      "SHOOTING": 8,
+      "VISI": 10,
+      "DUEL_FISIK": 5,
+      "HEADING": 4
+    }
+  },
+  {
+    "nama": "Rodri",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "GELANDANG_BERTAHAN",
+    "hasil": {
+      "TINGGI": 191,
+      "KECEPATAN": 4.52,
+      "AKSELERASI": 2.05,
+      "STAMINA": 3400,
+      "LOMPAT": 60,
+      "DRIBBLING": 10.5,
+      "PASSING": 10,
+      "SHOOTING": 5,
+      "TACKLING": 9,
+      "MARKING": 9,
+      "VISI": 9,
+      "DUEL_FISIK": 8,
+      "HEADING": 7
+    }
+  },
+  {
+    "nama": "Declan Rice",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "GELANDANG_BERTAHAN",
+    "hasil": {
+      "TINGGI": 188,
+      "KECEPATAN": 4.40,
+      "AKSELERASI": 1.95,
+      "STAMINA": 3500,
+      "LOMPAT": 60,
+      "DRIBBLING": 10.6,
+      "PASSING": 10,
+      "SHOOTING": 5,
+      "TACKLING": 9,
+      "MARKING": 9,
+      "VISI": 9,
+      "DUEL_FISIK": 7,
+      "HEADING": 6
+    }
+  },
+  {
+    "nama": "Aurélien Tchouaméni",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "GELANDANG_BERTAHAN",
+    "hasil": {
+      "TINGGI": 187,
+      "KECEPATAN": 4.45,
+      "AKSELERASI": 1.98,
+      "STAMINA": 3350,
+      "LOMPAT": 62,
+      "DRIBBLING": 10.6,
+      "PASSING": 9,
+      "SHOOTING": 5,
+      "TACKLING": 9,
+      "MARKING": 8,
+      "VISI": 9,
+      "DUEL_FISIK": 7,
+      "HEADING": 6
+    }
+  },
+  {
+    "nama": "Virgil van Dijk",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "BEK_TENGAH",
+    "hasil": {
+      "TINGGI": 195,
+      "KECEPATAN": 4.40,
+      "AKSELERASI": 1.95,
+      "STAMINA": 2900,
+      "LOMPAT": 68,
+      "DRIBBLING": 12.0,
+      "PASSING": 8,
+      "SHOOTING": 3,
+      "TACKLING": 10,
+      "MARKING": 9,
+      "HEADING": 10,
+      "DUEL_FISIK": 10
+    }
+  },
+  {
+    "nama": "William Saliba",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "BEK_TENGAH",
+    "hasil": {
+      "TINGGI": 192,
+      "KECEPATAN": 4.25,
+      "AKSELERASI": 1.85,
+      "STAMINA": 3000,
+      "LOMPAT": 65,
+      "DRIBBLING": 11.5,
+      "PASSING": 8,
+      "SHOOTING": 3,
+      "TACKLING": 10,
+      "MARKING": 9,
+      "HEADING": 9,
+      "DUEL_FISIK": 9
+    }
+  },
+  {
+    "nama": "Antonio Rüdiger",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "BEK_TENGAH",
+    "hasil": {
+      "TINGGI": 190,
+      "KECEPATAN": 4.15,
+      "AKSELERASI": 1.80,
+      "STAMINA": 3100,
+      "LOMPAT": 67,
+      "DRIBBLING": 12.0,
+      "PASSING": 7,
+      "SHOOTING": 4,
+      "TACKLING": 9,
+      "MARKING": 9,
+      "HEADING": 9,
+      "DUEL_FISIK": 10
+    }
+  },
+  {
+    "nama": "Alphonso Davies",
+    "kaki_dominan": "kiri",
+    "is_dummy": true,
+    "posisi_asli": "BEK_SAYAP",
+    "hasil": {
+      "TINGGI": 185,
+      "KECEPATAN": 4.02,
+      "AKSELERASI": 1.85,
+      "STAMINA": 3500,
+      "LOMPAT": 60,
+      "DRIBBLING": 9.5,
+      "PASSING": 8,
+      "SHOOTING": 4,
+      "TACKLING": 9,
+      "MARKING": 8,
+      "DUEL_FISIK": 7
+    }
+  },
+  {
+    "nama": "Trent Alexander-Arnold",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "BEK_SAYAP",
+    "hasil": {
+      "TINGGI": 178,
+      "KECEPATAN": 4.25,
+      "AKSELERASI": 1.88,
+      "STAMINA": 3400,
+      "LOMPAT": 52,
+      "DRIBBLING": 9.5,
+      "PASSING": 10,
+      "SHOOTING": 5,
+      "TACKLING": 8,
+      "MARKING": 7,
+      "VISI": 8
+    }
+  },
+  {
+    "nama": "Theo Hernández",
+    "kaki_dominan": "kiri",
+    "is_dummy": true,
+    "posisi_asli": "BEK_SAYAP",
+    "hasil": {
+      "TINGGI": 184,
+      "KECEPATAN": 4.05,
+      "AKSELERASI": 1.82,
+      "STAMINA": 3450,
+      "LOMPAT": 62,
+      "DRIBBLING": 9.4,
+      "PASSING": 8,
+      "SHOOTING": 4,
+      "TACKLING": 9,
+      "MARKING": 8,
+      "DUEL_FISIK": 8
+    }
+  },
+  {
+    "nama": "Thibaut Courtois",
+    "kaki_dominan": "kiri",
+    "is_dummy": true,
+    "posisi_asli": "KIPER",
+    "hasil": {
+      "TINGGI": 200,
+      "KECEPATAN": 5.2,
+      "STAMINA": 2100,
+      "LOMPAT": 65,
+      "REFLEKS": 210,
+      "TANGKAPAN": 9,
+      "DISTRIBUSI": 50,
+      "POSITIONING": 9
+    }
+  },
+  {
+    "nama": "Alisson Becker",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "KIPER",
+    "hasil": {
+      "TINGGI": 193,
+      "KECEPATAN": 5.0,
+      "STAMINA": 2200,
+      "LOMPAT": 64,
+      "REFLEKS": 220,
+      "TANGKAPAN": 9,
+      "DISTRIBUSI": 52,
+      "POSITIONING": 9
+    }
+  },
+  {
+    "nama": "Emiliano Martínez",
+    "kaki_dominan": "kanan",
+    "is_dummy": true,
+    "posisi_asli": "KIPER",
+    "hasil": {
+      "TINGGI": 195,
+      "KECEPATAN": 5.1,
+      "STAMINA": 2150,
+      "LOMPAT": 63,
+      "REFLEKS": 215,
+      "TANGKAPAN": 9,
+      "DISTRIBUSI": 48,
+      "POSITIONING": 9
+    }
+  }
+]
