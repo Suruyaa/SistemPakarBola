@@ -17,7 +17,19 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                @if($pemain->isNotEmpty())
+                    <select x-model="idPemain" title="Sertakan konteks atlet" class="border border-slate-200 bg-slate-50 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 max-w-[160px]">
+                        <option value="">Umum (Tanpa Atlet)</option>
+                        @foreach($pemain as $pm)
+                            <option value="{{ $pm->id }}">{{ $pm->nama }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer" title="Aktifkan pencarian berita terbaru">
+                    <input type="checkbox" x-model="aktifkanWeb" class="rounded text-emerald-600">
+                    <span>Web</span>
+                </label>
                 <button type="button" @click="resetChat()" title="Mulai obrolan baru"
                         class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold">
                     ↻ Reset
@@ -38,7 +50,7 @@
 
                         <template x-if="m.sumber_web && m.sumber_web.length > 0">
                             <div class="mt-4 pt-3 border-t border-slate-200/80">
-                                <div class="text-[11px] font-bold text-sky-800 mb-2">🌐 Sumber Berita Terverifikasi (DuckDuckGo Live Search):</div>
+                                <div class="text-[11px] font-bold text-sky-800 mb-2">🌐 Sumber Berita Terverifikasi (Live Web Search):</div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     <template x-for="(s, sIdx) in m.sumber_web" :key="sIdx">
                                         <a :href="s.url" target="_blank" rel="noopener noreferrer"
@@ -175,6 +187,7 @@ function konsultasiApp() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                     },
                     body: JSON.stringify({
@@ -184,12 +197,28 @@ function konsultasiApp() {
                         riwayat,
                     }),
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.messages.push({
+                        role: 'assistant',
+                        text: data.jawaban || 'Tidak ada respons.',
+                        sumber: data.sumber,
+                        sumber_web: data.sumber_web || [],
+                        time: nowTime(),
+                    });
+                } else {
+                    this.messages.push({
+                        role: 'assistant',
+                        text: data.detail || data.message || `Gagal memproses konsultasi (HTTP ${res.status}).`,
+                        sumber_web: [],
+                        time: nowTime(),
+                    });
+                }
+            } catch (e) {
                 this.messages.push({
                     role: 'assistant',
-                    text: data.jawaban || 'Tidak ada respons.',
-                    sumber: data.sumber,
-                    sumber_web: data.sumber_web || [],
+                    text: 'Koneksi ke server terputus. Silakan coba kirim pertanyaan lagi.',
+                    sumber_web: [],
                     time: nowTime(),
                 });
             } finally {

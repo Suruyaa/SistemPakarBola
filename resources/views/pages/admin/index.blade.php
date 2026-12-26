@@ -3,7 +3,20 @@
 @section('title', 'Panel Admin Basis Pengetahuan — PakarBola CF')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8" x-data="{ tab: 'aturan' }">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8" x-data="{
+    tab: 'aturan',
+    visitorStats: { total_online: 0, total_sesi: 0, pengunjung: [] },
+    visitorLoading: false,
+    async loadVisitors() {
+        this.visitorLoading = true;
+        try {
+            const r = await fetch('/api/pengunjung/stats', { headers: { 'Accept': 'application/json' } });
+            if (r.ok) this.visitorStats = await r.json();
+        } finally {
+            this.visitorLoading = false;
+        }
+    }
+}">
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl font-black text-slate-900">Panel Admin — Akuisisi Pengetahuan</h1>
@@ -20,6 +33,7 @@
         <button @click="tab = 'atribut'" :class="tab === 'atribut' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-xl text-sm font-bold">Norma Atribut ({{ $atribut->count() }})</button>
         <button @click="tab = 'ovr'" :class="tab === 'ovr' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-xl text-sm font-bold">Bobot OVR</button>
         <button @click="tab = 'data'" :class="tab === 'data' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-xl text-sm font-bold">Data Dummy &amp; Impor CSV</button>
+        <button @click="tab = 'pengunjung'; loadVisitors()" :class="tab === 'pengunjung' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-xl text-sm font-bold">Pengunjung Live</button>
     </div>
 
     <div x-show="tab === 'aturan'" class="space-y-6">
@@ -175,6 +189,55 @@
                 <input type="file" name="file" accept=".csv" required class="flex-1 text-xs border border-slate-300 rounded-xl p-2">
                 <button type="submit" class="bg-slate-900 text-white font-bold px-4 py-2 rounded-xl text-xs">Impor CSV</button>
             </form>
+        </div>
+    </div>
+
+    <div x-show="tab === 'pengunjung'" x-cloak class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+            <div>
+                <h3 class="font-bold text-lg text-slate-900">Monitoring Pengunjung Live</h3>
+                <p class="text-xs text-slate-500">
+                    Online saat ini: <strong class="text-emerald-700" x-text="visitorStats.total_online"></strong> ·
+                    Total sesi (24 jam): <strong x-text="visitorStats.total_sesi"></strong>
+                </p>
+            </div>
+            <button type="button" @click="loadVisitors()" :disabled="visitorLoading" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs">
+                <span x-show="!visitorLoading">↻ Segarkan</span>
+                <span x-show="visitorLoading">Memuat...</span>
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="py-2">Guest</th>
+                        <th class="py-2">Status</th>
+                        <th class="py-2">Halaman</th>
+                        <th class="py-2">Perangkat</th>
+                        <th class="py-2">IP</th>
+                        <th class="py-2">Terakhir Aktif</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <template x-if="visitorStats.pengunjung.length === 0">
+                        <tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada aktivitas pengunjung tercatat.</td></tr>
+                    </template>
+                    <template x-for="v in visitorStats.pengunjung" :key="v.session_id">
+                        <tr>
+                            <td class="py-2 font-bold text-slate-900" x-text="v.nama_guest"></td>
+                            <td class="py-2">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                                      :class="v.is_online ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'"
+                                      x-text="v.is_online ? 'Online' : 'Offline'"></span>
+                            </td>
+                            <td class="py-2 font-mono text-sky-700" x-text="v.halaman"></td>
+                            <td class="py-2" x-text="v.perangkat + (v.is_vm ? ' (' + v.vm_type + ')' : '')"></td>
+                            <td class="py-2 font-mono text-slate-500" x-text="v.ip"></td>
+                            <td class="py-2 text-slate-500" x-text="v.waktu_terakhir + ' (' + v.detik_terakhir + 'd lalu)'"></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

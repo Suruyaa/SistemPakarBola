@@ -48,5 +48,18 @@ class SistemPakarFeatureTest extends TestCase
         $this->postJson('/api/konsultasi', ['pesan' => 'Bagaimana cara melatih sprint winger?', 'aktifkan_pencarian_web' => false])
             ->assertStatus(200)
             ->assertJsonStructure(['jawaban', 'sumber', 'topik_valid', 'sumber_web']);
+
+        $firstPemainId = \Illuminate\Support\Facades\DB::table('pemain')->value('id');
+        if ($firstPemainId) {
+            $this->postJson('/api/simulasi', [
+                'id_pemain' => $firstPemainId,
+                'override' => ['KECEPATAN' => 90, 'SHOOTING' => 92],
+            ])->assertStatus(200)->assertJsonStructure(['asli', 'simulasi', 'selisih']);
+
+            $this->postJson('/api/tim/auto-assign', [
+                'id_formasi' => 1,
+                'id_pemain' => [$firstPemainId],
+            ])->assertStatus(200)->assertJsonStructure(['id_formasi', 'penempatan', 'rata_rata_kecocokan', 'rata_rata_ovr']);
+        }
     }
 }

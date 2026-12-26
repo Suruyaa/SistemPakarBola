@@ -252,6 +252,9 @@ class FotmobController extends Controller
             'https://images.fotmob.com/',
             'https://r2.thesportsdb.com/',
             'https://www.thesportsdb.com/',
+            'https://a.espncdn.com/',
+            'https://thumb.wikimedia.org/',
+            'https://upload.wikimedia.org/',
         ];
         $isAllowed = false;
         foreach ($allowedHosts as $prefix) {
@@ -270,17 +273,21 @@ class FotmobController extends Controller
         }
 
         $cachePath = $cacheDir . DIRECTORY_SEPARATOR . md5($url) . '.png';
-        if (is_file($cachePath)) {
+        if (is_file($cachePath) && filesize($cachePath) > 100) {
             return response()->file($cachePath, ['Cache-Control' => 'public, max-age=2592000']);
         }
 
         try {
-            $resp = Http::withoutVerifying()->withHeaders(FotmobService::HEADERS)->timeout(10)->get($url);
-            if ($resp->successful() && strlen($resp->body()) > 100) {
+            $headers = (str_contains($url, 'wikimedia.org'))
+                ? ['User-Agent' => 'FootballExpertPro/1.0 (https://localhost:8001)']
+                : FotmobService::HEADERS;
+            $resp = Http::withoutVerifying()->withHeaders($headers)->timeout(10)->get($url);
+            $contentType = (string) $resp->header('Content-Type', '');
+            if ($resp->successful() && str_starts_with(strtolower($contentType), 'image/') && strlen($resp->body()) > 100) {
                 file_put_contents($cachePath, $resp->body());
 
                 return response($resp->body(), 200, [
-                    'Content-Type' => $resp->header('Content-Type', 'image/png'),
+                    'Content-Type' => $contentType ?: 'image/png',
                     'Cache-Control' => 'public, max-age=2592000',
                 ]);
             }

@@ -43,7 +43,7 @@
                         'ovr' => $hasilPemain[0]['prediksi']['ovr_kartu'],
                         'posisi' => $hasilPemain[0]['prediksi']['posisi_rekomendasi'],
                         'nama' => $hasilPemain[0]['pemain']->nama,
-                        'foto' => $hasilPemain[0]['pemain']->foto_path && str_starts_with($hasilPemain[0]['pemain']->foto_path, 'https://images.fotmob.com/') ? route('api.fotmob.image', ['url' => $hasilPemain[0]['pemain']->foto_path]) : $hasilPemain[0]['pemain']->foto_path,
+                        'foto' => $hasilPemain[0]['pemain']->foto_path,
                         'stats' => $hasilPemain[0]['prediksi']['stat_kartu'],
                     ])
                     <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
@@ -63,7 +63,7 @@
                         'ovr' => $hasilPemain[1]['prediksi']['ovr_kartu'],
                         'posisi' => $hasilPemain[1]['prediksi']['posisi_rekomendasi'],
                         'nama' => $hasilPemain[1]['pemain']->nama,
-                        'foto' => $hasilPemain[1]['pemain']->foto_path && str_starts_with($hasilPemain[1]['pemain']->foto_path, 'https://images.fotmob.com/') ? route('api.fotmob.image', ['url' => $hasilPemain[1]['pemain']->foto_path]) : $hasilPemain[1]['pemain']->foto_path,
+                        'foto' => $hasilPemain[1]['pemain']->foto_path,
                         'stats' => $hasilPemain[1]['prediksi']['stat_kartu'],
                     ])
                     <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
@@ -72,6 +72,10 @@
                         @endforeach
                     </div>
                 </div>
+            </div>
+        @elseif(request()->has('ids'))
+            <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-5 text-sm">
+                Pilih <strong>2 pemain yang berbeda</strong> dan pastikan keduanya memiliki minimal <strong>4 atribut tes</strong> untuk membandingkan head-to-head.
             </div>
         @endif
     </div>
@@ -84,7 +88,8 @@
 document.addEventListener('DOMContentLoaded', () => {
     const ctx = document.getElementById('compareRadarChart');
     if (!ctx) return;
-    const labels = ['PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY'];
+    const bothGk = @json($hasilPemain[0]['prediksi']['posisi_rekomendasi'] === 'KIPER' && $hasilPemain[1]['prediksi']['posisi_rekomendasi'] === 'KIPER');
+    const labels = bothGk ? ['DIV', 'HAN', 'KIC', 'REF', 'SPD', 'POS'] : ['PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY'];
     const sA = @json($hasilPemain[0]['prediksi']['stat_kartu']);
     const sB = @json($hasilPemain[1]['prediksi']['stat_kartu']);
     new Chart(ctx, {

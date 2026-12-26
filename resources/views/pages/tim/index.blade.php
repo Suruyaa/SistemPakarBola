@@ -91,6 +91,10 @@
                     </div>
                 </div>
 
+                <div x-show="timNotice" x-cloak class="p-3 rounded-xl text-xs font-semibold border"
+                     :class="timNoticeError ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'"
+                     x-text="timNotice"></div>
+
                 <button type="button" @click="runAutoAssign()" :disabled="loading || selectedPemain.length === 0"
                         class="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 disabled:opacity-50 text-white font-black py-3 rounded-2xl shadow-lg shadow-emerald-600/20 hover:scale-[1.01] active:scale-[0.99] transition-all text-sm">
                     <span x-show="!loading">⚡ Auto-Assign Optimal (Hungarian)</span>
@@ -188,12 +192,15 @@
         @else
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 @foreach($timTersimpan as $t)
-                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-                        <div>
-                            <div class="font-bold text-slate-900">{{ $t->nama }}</div>
-                            <div class="text-xs text-emerald-700 font-semibold">Formasi {{ $t->nama_formasi }}</div>
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-900 truncate">{{ $t->nama }}</div>
+                            <div class="text-xs text-emerald-700 font-semibold">Formasi {{ $t->nama_formasi }} · {{ ($timPemainMap[$t->id] ?? collect())->count() }} pemain</div>
                         </div>
-                        <button type="button" @click="hapusTim({{ $t->id }})" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" @click="muatTim({{ $t->id }}, {{ $t->id_formasi }}, {{ \Illuminate\Support\Js::from($t->nama) }})" class="text-xs font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-lg">Muat</button>
+                            <button type="button" @click="hapusTim({{ $t->id }})" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -234,6 +241,7 @@ function timApp() {
     const formasiMap = @json($formasiList->pluck('nama', 'id'));
     const rawPemain = @json($pemainList);
     const posisiMap = @json($posisiList->pluck('id', 'kode'));
+    const savedTeamPlayers = @json($timPemainMap);
 
     const klubSet = [...new Set(rawPemain.map(p => p.nama_klub).filter(Boolean))].sort();
 
@@ -248,6 +256,8 @@ function timApp() {
         currentSlots: [],
         assignStats: { cf: 0, ovr: 0 },
         loading: false,
+        timNotice: '',
+        timNoticeError: false,
         namaTim: 'Tim Utama Garuda',
         activeSlotId: null,
         activeSlotCode: '',
@@ -268,7 +278,7 @@ function timApp() {
         },
         imgUrl(path) {
             if (!path) return '';
-            if (path.startsWith('https://images.fotmob.com/') || path.startsWith('https://r2.thesportsdb.com/') || path.startsWith('https://www.thesportsdb.com/')) {
+            if (path.startsWith('https://images.fotmob.com/') || path.startsWith('https://r2.thesportsdb.com/') || path.startsWith('https://www.thesportsdb.com/') || path.startsWith('https://a.espncdn.com/') || path.startsWith('https://thumb.wikimedia.org/') || path.startsWith('https://upload.wikimedia.org/')) {
                 return '/api/fotmob/image?url=' + encodeURIComponent(path);
             }
             return path;
@@ -280,30 +290,62 @@ function timApp() {
                 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
                 : name.slice(0, 2).toUpperCase();
         },
+        recalcStats() {
+            const filled = this.currentSlots.filter(s => s.id_pemain);
+            if (filled.length === 0) {
+                this.assignStats = { cf: 0, ovr: 0 };
+                return;
+            }
+            const sumCf = filled.reduce((acc, s) => acc + (Number(s.persentase_cf) || 0), 0);
+            const sumOvr = filled.reduce((acc, s) => acc + (Number(s.ovr) || 0), 0);
+            this.assignStats = {
+                cf: Number((sumCf / filled.length).toFixed(1)),
+                ovr: Number((sumOvr / filled.length).toFixed(1)),
+            };
+        },
         init() {
             this.changeFormasi(this.selectedFormasi);
         },
         changeFormasi(newId) {
             this.selectedFormasi = newId;
-            const prev = [...this.currentSlots];
+            this.activeSlotId = null;
             const raw = allSlots[newId] || [];
-            this.currentSlots = raw.map((s, idx) => {
-                const old = prev[idx];
-                return {
-                    key_idx: idx,
-                    id_slot: s.id,
-                    kode_slot: s.kode_slot,
-                    kode_posisi: s.kode_posisi,
-                    nama_posisi: s.nama_posisi,
-                    x: s.x,
-                    y: s.y,
-                    id_pemain: old?.id_pemain ?? null,
-                    nama_pemain: old?.nama_pemain ?? null,
-                    foto_path: old?.foto_path ?? null,
-                    persentase_cf: old?.persentase_cf ?? 0,
-                    ovr: old?.ovr ?? 0,
-                };
+            this.currentSlots = raw.map((s, idx) => ({
+                key_idx: idx,
+                id_slot: s.id,
+                kode_slot: s.kode_slot,
+                kode_posisi: s.kode_posisi,
+                nama_posisi: s.nama_posisi,
+                x: s.x,
+                y: s.y,
+                id_pemain: null,
+                nama_pemain: null,
+                foto_path: null,
+                persentase_cf: 0,
+                ovr: 0,
+            }));
+            this.assignStats = { cf: 0, ovr: 0 };
+        },
+        muatTim(timId, formasiId, timNama) {
+            this.changeFormasi(formasiId);
+            this.namaTim = timNama;
+            const members = savedTeamPlayers[timId] || [];
+            const assignedIds = [];
+            members.forEach(m => {
+                const slot = this.currentSlots.find(s => Number(s.id_slot) === Number(m.id_slot));
+                if (slot) {
+                    slot.id_pemain = m.id_pemain;
+                    slot.nama_pemain = m.nama_pemain;
+                    slot.foto_path = m.foto_path;
+                    assignedIds.push(Number(m.id_pemain));
+                }
             });
+            if (assignedIds.length > 0) {
+                this.selectedPemain = assignedIds;
+            }
+            this.activeTab = 'lapangan';
+            this.timNoticeError = false;
+            this.timNotice = `Susunan "${timNama}" dimuat. Klik Auto-Assign untuk menghitung ulang skor CF & OVR.`;
         },
         selectTop11() {
             this.selectedPemain = this.filteredPemain.slice(0, 11).map(p => p.id);
@@ -319,8 +361,9 @@ function timApp() {
             slot.persentase_cf = 0;
             slot.ovr = 0;
             this.activeSlotId = null;
+            this.recalcStats();
         },
-        assignManual(p) {
+        async assignManual(p) {
             if (this.activeSlotId === null) return;
             const target = this.currentSlots.find(s => s.id_slot === this.activeSlotId);
             const existing = this.currentSlots.find(s => s.id_pemain === p.id);
@@ -330,53 +373,91 @@ function timApp() {
                 existing.id_pemain = target.id_pemain;
                 existing.nama_pemain = target.nama_pemain;
                 existing.foto_path = target.foto_path;
-                existing.persentase_cf = target.persentase_cf;
-                existing.ovr = target.ovr;
+                existing.persentase_cf = 0;
+                existing.ovr = 0;
             }
             target.id_pemain = p.id;
             target.nama_pemain = p.nama;
             target.foto_path = p.foto_path;
-            target.persentase_cf = target.persentase_cf || 0;
-            target.ovr = target.ovr || 75;
+            target.persentase_cf = 0;
+            target.ovr = 0;
             this.activeSlotId = null;
+
+            try {
+                const res = await fetch(`/api/pemain/${p.id}`, { headers: { 'Accept': 'application/json' } });
+                if (res.ok) {
+                    const detail = await res.json();
+                    const pred = detail?.prediksi;
+                    if (pred) {
+                        const rankMatch = (pred.ranking || []).find(r => r.kode === target.kode_posisi);
+                        target.persentase_cf = rankMatch ? rankMatch.persentase : 0;
+                        target.ovr = pred.ovr_per_posisi?.[target.kode_posisi]?.ovr ?? pred.ovr_kartu ?? 0;
+                    }
+                }
+            } catch {}
+            this.recalcStats();
         },
         async runAutoAssign() {
             this.loading = true;
+            this.timNotice = '';
+            this.timNoticeError = false;
             try {
                 const res = await fetch('{{ route("api.tim.auto_assign") }}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                     },
                     body: JSON.stringify({ id_formasi: this.selectedFormasi, id_pemain: this.selectedPemain }),
                 });
+                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    const data = await res.json();
                     this.assignStats = { cf: data.rata_rata_kecocokan, ovr: data.rata_rata_ovr };
                     this.currentSlots = data.penempatan.map((s, idx) => ({ ...s, key_idx: idx }));
+                } else {
+                    this.timNoticeError = true;
+                    this.timNotice = data.detail || data.message || `Gagal menjalankan Auto-Assign (HTTP ${res.status}).`;
                 }
+            } catch (e) {
+                this.timNoticeError = true;
+                this.timNotice = 'Gagal terhubung ke server saat menjalankan Auto-Assign.';
             } finally {
                 this.loading = false;
             }
         },
         async simpanTim() {
-            if (!this.namaTim.trim()) return;
-            const penempatan = this.currentSlots.filter(s => s.id_pemain).map(s => ({ id_slot: s.id_slot, id_pemain: s.id_pemain }));
-            if (penempatan.length === 0) {
-                alert('Jalankan Auto-Assign atau pasang minimal 1 pemain di lapangan terlebih dahulu.');
+            if (!this.namaTim.trim()) {
+                this.timNoticeError = true;
+                this.timNotice = 'Nama tim tidak boleh kosong.';
                 return;
             }
-            const res = await fetch('{{ route("api.tim.store") }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                },
-                body: JSON.stringify({ nama: this.namaTim, id_formasi: this.selectedFormasi, penempatan }),
-            });
-            if (res.ok) {
-                window.location.reload();
+            const penempatan = this.currentSlots.filter(s => s.id_pemain).map(s => ({ id_slot: s.id_slot, id_pemain: s.id_pemain }));
+            if (penempatan.length === 0) {
+                this.timNoticeError = true;
+                this.timNotice = 'Jalankan Auto-Assign atau pasang minimal 1 pemain di lapangan terlebih dahulu.';
+                return;
+            }
+            try {
+                const res = await fetch('{{ route("api.tim.store") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ nama: this.namaTim, id_formasi: this.selectedFormasi, penempatan }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    this.timNoticeError = true;
+                    this.timNotice = data.detail || data.message || `Gagal menyimpan tim (HTTP ${res.status}).`;
+                }
+            } catch (e) {
+                this.timNoticeError = true;
+                this.timNotice = 'Gagal terhubung ke server saat menyimpan tim.';
             }
         },
         async hapusTim(id) {

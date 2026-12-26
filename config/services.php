@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY', ''),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-lite-latest'),
+        'timeout' => (int) env('GEMINI_TIMEOUT_SECONDS', 15),
+    ],
+
+    'thesportsdb' => [
+        'key' => env('THESPORTSDB_API_KEY', '123'),
+    ],
+
 ];

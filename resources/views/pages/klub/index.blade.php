@@ -32,6 +32,13 @@
         </div>
     </div>
 
+    <div x-show="syncNotice" x-cloak
+         class="rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3"
+         :class="syncIsError ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'">
+        <span x-text="syncNotice"></span>
+        <button type="button" @click="syncNotice = ''" class="font-black opacity-70 hover:opacity-100">✕</button>
+    </div>
+
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center gap-3">
         <input type="text" x-model="searchQuery" placeholder="🔍 Cari nama klub, liga, atau negara..." class="flex-1 min-w-[200px] border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2 text-xs focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
         <div class="flex items-center gap-2">
@@ -72,7 +79,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach($teams as $t)
                 <a href="{{ route('klub.show', $t->id) }}"
-                   x-show="!searchQuery || '{{ strtolower($t->nama . ' ' . $t->nama_liga . ' ' . $t->negara) }}'.includes(searchQuery.toLowerCase())"
+                   x-show="!searchQuery || {{ \Illuminate\Support\Js::from(mb_strtolower($t->nama . ' ' . $t->nama_liga . ' ' . $t->negara)) }}.includes(searchQuery.toLowerCase())"
                    class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-emerald-400 hover:shadow-md transition-all flex items-center justify-between gap-4 group">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -111,37 +118,62 @@ function klubApp() {
         selectedClubId: {{ $catalog[0]['id'] ?? 9825 }},
         syncing: false,
         syncMsg: 'Menyinkronkan...',
+        syncNotice: '',
+        syncIsError: false,
         async syncOne() {
             this.syncing = true;
-            this.syncMsg = 'Menarik skuad FotMob...';
+            this.syncNotice = '';
+            this.syncIsError = false;
+            this.syncMsg = 'Menarik skuad klub...';
             try {
                 const res = await fetch(`/api/fotmob/sync-team/${this.selectedClubId}`, {
                     method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    }
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    alert(`Berhasil sync ${data.club_name} (${data.players_count} pemain)!`);
-                    window.location.reload();
+                    this.syncNotice = `Berhasil sync ${data.club_name} (${data.players_count} pemain). Memuat ulang...`;
+                    setTimeout(() => window.location.reload(), 600);
                 } else {
-                    alert(data.detail || 'Gagal menyinkronkan klub.');
+                    this.syncIsError = true;
+                    this.syncNotice = data.detail || data.message || `Gagal menyinkronkan klub (HTTP ${res.status}).`;
                 }
+            } catch (e) {
+                this.syncIsError = true;
+                this.syncNotice = 'Gagal terhubung ke server saat menyinkronkan klub.';
             } finally {
                 this.syncing = false;
             }
         },
         async syncAll() {
-            if (!confirm('Muat katalog lengkap klub & atlet resmi dari FotMob?')) return;
+            if (!confirm('Sinkronkan katalog lengkap 49 klub & Timnas ke database? Proses ini membutuhkan beberapa detik.')) return;
             this.syncing = true;
-            this.syncMsg = 'Sync 48 Klub berjalan...';
+            this.syncNotice = '';
+            this.syncIsError = false;
+            this.syncMsg = 'Sync 49 Klub berjalan...';
             try {
                 const res = await fetch('/api/fotmob/seed-all', {
                     method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    }
                 });
-                const data = await res.json();
-                alert(`Selesai! ${data.created_clubs} klub & ${data.total_players} pemain berhasil disinkronkan.`);
-                window.location.reload();
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && (data.created_clubs ?? 0) > 0) {
+                    const errNote = (data.errors && data.errors.length > 0) ? ` (${data.errors.length} gagal)` : '';
+                    this.syncNotice = `Selesai! ${data.created_clubs} klub & ${data.total_players} pemain berhasil disinkronkan${errNote}. Memuat ulang...`;
+                    setTimeout(() => window.location.reload(), 800);
+                } else {
+                    this.syncIsError = true;
+                    this.syncNotice = data.detail || (data.errors && data.errors[0]) || 'Sinkronisasi gagal. Coba lagi beberapa saat.';
+                }
+            } catch (e) {
+                this.syncIsError = true;
+                this.syncNotice = 'Koneksi terputus saat menyinkronkan seluruh klub.';
             } finally {
                 this.syncing = false;
             }

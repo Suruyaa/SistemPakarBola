@@ -58,7 +58,10 @@
                     $isProxyable = $p->foto_path && (
                         str_starts_with($p->foto_path, 'https://images.fotmob.com/') ||
                         str_starts_with($p->foto_path, 'https://r2.thesportsdb.com/') ||
-                        str_starts_with($p->foto_path, 'https://www.thesportsdb.com/')
+                        str_starts_with($p->foto_path, 'https://www.thesportsdb.com/') ||
+                        str_starts_with($p->foto_path, 'https://a.espncdn.com/') ||
+                        str_starts_with($p->foto_path, 'https://thumb.wikimedia.org/') ||
+                        str_starts_with($p->foto_path, 'https://upload.wikimedia.org/')
                     );
                     $fotoUrl = $p->foto_path ? ($isProxyable ? route('api.fotmob.image', ['url' => $p->foto_path]) : $p->foto_path) : null;
                     $parts = preg_split('/\s+/', trim($p->nama));

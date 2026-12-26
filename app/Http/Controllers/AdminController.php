@@ -116,12 +116,16 @@ class AdminController extends Controller
             'aktif' => 'nullable|boolean',
         ]);
 
-        DB::table('aturan_cf')->where('id', $id)->update([
+        $updateData = [
             'cf_pakar' => $v['cf_pakar'],
             'ambang_skor' => $v['ambang_skor'],
-            'keterangan' => $v['keterangan'] ?? null,
             'aktif' => $request->has('aktif') ? (bool) $request->input('aktif') : false,
-        ]);
+        ];
+        if ($request->has('keterangan')) {
+            $updateData['keterangan'] = $v['keterangan'] ?? null;
+        }
+
+        DB::table('aturan_cf')->where('id', $id)->update($updateData);
 
         return back()->with('success', 'Aturan CF berhasil diperbarui.');
     }

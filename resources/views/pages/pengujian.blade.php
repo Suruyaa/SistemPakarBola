@@ -15,6 +15,24 @@
         </div>
     </div>
 
+    @if($totalDiuji === 0)
+        <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-6 text-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <div class="font-bold">Belum ada data sampel untuk pengujian sumber ini.</div>
+                <p class="text-xs mt-1">
+                    @if(($sumber ?? 'benchmark') === 'fotmob')
+                        Sinkronkan klub terlebih dahulu di halaman <strong>Klub &amp; Skuad</strong> agar data atlet klub tersedia untuk diuji.
+                    @else
+                        Muat dataset benchmark melalui Panel Admin atau muat ulang halaman ini.
+                    @endif
+                </p>
+            </div>
+            @if(($sumber ?? 'benchmark') === 'fotmob')
+                <a href="{{ route('klub.index') }}" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs">Buka Katalog Klub →</a>
+            @endif
+        </div>
+    @endif
+
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <div class="text-xs font-bold text-slate-500">Total Sampel Diuji</div>

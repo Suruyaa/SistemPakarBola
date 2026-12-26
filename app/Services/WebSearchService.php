@@ -56,8 +56,79 @@ class WebSearchService
     public static function cariInformasiWeb(string $keyword, int $maxResults = 4): array
     {
         $query = self::bersihkanQueryPencarian($keyword);
-        $hasil = [];
 
+        $hasil = self::cariGoogleNewsRss($query, $maxResults);
+        if (!empty($hasil)) {
+            return $hasil;
+        }
+
+        return self::cariDuckDuckGo($query, $maxResults);
+    }
+
+    private static function cariGoogleNewsRss(string $query, int $maxResults): array
+    {
+        $hasil = [];
+        try {
+            $resp = Http::withoutVerifying()
+                ->withHeaders(['User-Agent' => FotmobService::HEADERS['User-Agent']])
+                ->timeout(8)
+                ->get('https://news.google.com/rss/search', [
+                    'q' => $query,
+                    'hl' => 'id',
+                    'gl' => 'ID',
+                    'ceid' => 'ID:id',
+                ]);
+
+            if (!$resp->successful()) {
+                return [];
+            }
+
+            $prev = libxml_use_internal_errors(true);
+            $xml = simplexml_load_string($resp->body(), 'SimpleXMLElement', LIBXML_NOCDATA);
+            libxml_clear_errors();
+            libxml_use_internal_errors($prev);
+
+            if (!$xml || !isset($xml->channel->item)) {
+                return [];
+            }
+
+            $seenUrls = [];
+            foreach ($xml->channel->item as $item) {
+                $judul = trim(html_entity_decode((string) $item->title, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $url = trim((string) $item->link);
+                $source = trim((string) $item->source);
+                $pubDate = trim((string) $item->pubDate);
+                $descRaw = html_entity_decode(strip_tags((string) $item->description), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $descClean = trim(preg_replace('/\s+/', ' ', $descRaw) ?? '');
+
+                $ringkasanParts = array_filter([
+                    $source !== '' ? "Sumber: {$source}" : '',
+                    $pubDate !== '' ? date('d M Y', strtotime($pubDate)) : '',
+                    $descClean !== '' && $descClean !== $judul ? mb_substr($descClean, 0, 160) : '',
+                ]);
+
+                if ($judul !== '' && str_starts_with($url, 'http') && !isset($seenUrls[$url])) {
+                    $seenUrls[$url] = true;
+                    $hasil[] = [
+                        'judul' => $judul,
+                        'ringkasan' => implode(' · ', $ringkasanParts),
+                        'url' => $url,
+                    ];
+                    if (count($hasil) >= $maxResults) {
+                        break;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            return [];
+        }
+
+        return $hasil;
+    }
+
+    private static function cariDuckDuckGo(string $query, int $maxResults): array
+    {
+        $hasil = [];
         try {
             $resp = Http::withoutVerifying()->withHeaders([
                 'User-Agent' => FotmobService::HEADERS['User-Agent'],

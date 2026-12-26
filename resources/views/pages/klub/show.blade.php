@@ -27,13 +27,28 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         @foreach($tim['skuad'] as $p)
+            @php
+                $fp = $p['foto_path'] ?? null;
+                $isProxyable = $fp && (
+                    str_starts_with($fp, 'https://images.fotmob.com/') ||
+                    str_starts_with($fp, 'https://r2.thesportsdb.com/') ||
+                    str_starts_with($fp, 'https://www.thesportsdb.com/') ||
+                    str_starts_with($fp, 'https://a.espncdn.com/') ||
+                    str_starts_with($fp, 'https://thumb.wikimedia.org/') ||
+                    str_starts_with($fp, 'https://upload.wikimedia.org/')
+                );
+                $fotoSrc = $fp ? ($isProxyable ? route('api.fotmob.image', ['url' => $fp]) : $fp) : null;
+                $parts = preg_split('/\s+/', trim($p['nama']));
+                $inisial = count($parts) >= 2 ? strtoupper(substr($parts[0], 0, 1) . substr(end($parts), 0, 1)) : strtoupper(substr($p['nama'], 0, 2));
+            @endphp
             <a href="{{ route('pemain.show', $p['id']) }}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-emerald-400 transition flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center">
-                        @if($p['foto_path'])
-                            <img src="{{ route('api.fotmob.image', ['url' => $p['foto_path']]) }}" alt="{{ $p['nama'] }}" class="w-full h-full object-cover">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-sm overflow-hidden shrink-0 flex items-center justify-center">
+                        @if($fotoSrc)
+                            <img src="{{ $fotoSrc }}" alt="{{ $p['nama'] }}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                            <span style="display:none">{{ $inisial }}</span>
                         @else
-                            <span>⚽</span>
+                            <span>{{ $inisial }}</span>
                         @endif
                     </div>
                     <div class="min-w-0">

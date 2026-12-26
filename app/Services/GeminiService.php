@@ -142,9 +142,9 @@ class GeminiService
             }
         }
 
-        $apiKey = env('GEMINI_API_KEY', '');
-        $model = env('GEMINI_MODEL', 'gemini-flash-lite-latest');
-        $timeout = (int) env('GEMINI_TIMEOUT_SECONDS', 15);
+        $apiKey = (string) config('services.gemini.key', '');
+        $model = (string) config('services.gemini.model', 'gemini-flash-lite-latest');
+        $timeout = (int) config('services.gemini.timeout', 15);
 
         if (!$apiKey || str_contains(strtolower($apiKey), 'dummy') || str_contains(strtolower($apiKey), 'isi_api_key')) {
             return self::buatPenjelasanFallback($hasilPrediksi, $skorAtribut);
@@ -162,18 +162,32 @@ class GeminiService
                 . "\n\nBerikan penjelasan evaluasi profesional sesuai format JSON yang ditentukan.";
 
             $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
-            $response = Http::timeout($timeout)->post($url, [
-                'systemInstruction' => ['parts' => [['text' => $systemInstruction]]],
-                'contents' => [['parts' => [['text' => $userPrompt]]]],
-                'generationConfig' => [
-                    'temperature' => 0.3,
-                    'responseMimeType' => 'application/json',
-                ],
-            ]);
+            $response = Http::withoutVerifying()
+                ->connectTimeout(10)
+                ->timeout(max(25, $timeout))
+                ->post($url, [
+                    'systemInstruction' => ['parts' => [['text' => $systemInstruction]]],
+                    'contents' => [['parts' => [['text' => $userPrompt]]]],
+                    'generationConfig' => [
+                        'temperature' => 0.3,
+                        'responseMimeType' => 'application/json',
+                    ],
+                ]);
 
             if ($response->successful()) {
-                $text = data_get($response->json(), 'candidates.0.content.parts.0.text');
-                $parsed = is_string($text) ? json_decode($text, true) : null;
+                $parts = data_get($response->json(), 'candidates.0.content.parts', []);
+                $textChunks = [];
+                foreach ($parts as $part) {
+                    if (!empty($part['thought'])) {
+                        continue;
+                    }
+                    if (!empty($part['text'])) {
+                        $textChunks[] = $part['text'];
+                    }
+                }
+                $text = trim(implode("\n", $textChunks));
+                $text = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $text) ?? $text;
+                $parsed = $text !== '' ? json_decode($text, true) : null;
                 if (is_array($parsed) && isset($parsed['ringkasan'], $parsed['kelebihan'], $parsed['kekurangan'], $parsed['saran_latihan'])) {
                     $parsed['sumber'] = 'gemini';
                     DB::table('cache_penjelasan')->updateOrInsert(
@@ -185,7 +199,7 @@ class GeminiService
                 }
             }
         } catch (\Throwable $e) {
-
+            \Illuminate\Support\Facades\Log::warning('Penjelasan Gemini fallback: ' . $e->getMessage());
         }
 
         return self::buatPenjelasanFallback($hasilPrediksi, $skorAtribut);

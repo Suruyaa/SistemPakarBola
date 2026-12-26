@@ -10,9 +10,9 @@ services:
       DB_DATABASE: sistem_pakar_laravel
       DB_USERNAME: laravel
       DB_PASSWORD: laravel
-      APP_URL: http://localhost:${APP_PORT:-8000}
+      APP_URL: http://localhost:${APP_PORT:-8001}
     ports:
-      - "${APP_PORT:-8000}:8000"
+      - "${APP_PORT:-8001}:8000"
     volumes:
       - ./public/uploads:/var/www/html/public/uploads
       - ./storage:/var/www/html/storage

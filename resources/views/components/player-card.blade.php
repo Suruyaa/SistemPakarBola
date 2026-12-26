@@ -37,7 +37,10 @@
             $isProxyFoto = $foto && (
                 str_starts_with($foto, 'https://images.fotmob.com/') ||
                 str_starts_with($foto, 'https://r2.thesportsdb.com/') ||
-                str_starts_with($foto, 'https://www.thesportsdb.com/')
+                str_starts_with($foto, 'https://www.thesportsdb.com/') ||
+                str_starts_with($foto, 'https://a.espncdn.com/') ||
+                str_starts_with($foto, 'https://thumb.wikimedia.org/') ||
+                str_starts_with($foto, 'https://upload.wikimedia.org/')
             );
             $fotoSrc = $foto ? ($isProxyFoto ? route('api.fotmob.image', ['url' => $foto]) : $foto) : null;
             $nameParts = preg_split('/\s+/', trim($nama));
@@ -45,7 +48,8 @@
         @endphp
         <div class="w-24 h-24 rounded-2xl overflow-hidden bg-white/60 border border-white/80 flex items-center justify-center shadow-inner">
             @if($fotoSrc)
-                <img src="{{ $fotoSrc }}" alt="{{ $nama }}" class="w-full h-full object-cover">
+                <img src="{{ $fotoSrc }}" alt="{{ $nama }}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="text-2xl font-black opacity-75" style="display:none">{{ $cardInitials }}</span>
             @else
                 <span class="text-2xl font-black opacity-75">{{ $cardInitials }}</span>
             @endif

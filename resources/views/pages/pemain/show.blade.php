@@ -49,28 +49,54 @@
                         ])
                     </div>
                     <div x-show="simMode" x-cloak>
+                        @php
+                            $simFoto = $pemain->foto_path;
+                            $simIsProxy = $simFoto && (
+                                str_starts_with($simFoto, 'https://images.fotmob.com/') ||
+                                str_starts_with($simFoto, 'https://r2.thesportsdb.com/') ||
+                                str_starts_with($simFoto, 'https://www.thesportsdb.com/') ||
+                                str_starts_with($simFoto, 'https://a.espncdn.com/') ||
+                                str_starts_with($simFoto, 'https://thumb.wikimedia.org/') ||
+                                str_starts_with($simFoto, 'https://upload.wikimedia.org/')
+                            );
+                            $simFotoSrc = $simFoto ? ($simIsProxy ? route('api.fotmob.image', ['url' => $simFoto]) : $simFoto) : null;
+                            $simParts = preg_split('/\s+/', trim($pemain->nama));
+                            $simInitials = count($simParts) >= 2 ? strtoupper(substr($simParts[0], 0, 1) . substr(end($simParts), 0, 1)) : strtoupper(substr($pemain->nama, 0, 2));
+                        @endphp
                         <div class="relative w-64 mx-auto rounded-3xl bg-gradient-to-br from-indigo-200 via-sky-100 to-indigo-300 border-2 border-indigo-400 text-indigo-950 p-5 shadow-xl">
                             <span class="absolute -top-2.5 right-4 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow">SIMULASI</span>
                             <div class="flex items-start justify-between">
                                 <div class="text-center">
                                     <div class="text-4xl font-black leading-none" x-text="simResult?.simulasi?.ovr_kartu ?? 0"></div>
-                                    <div class="text-xs font-extrabold tracking-widest mt-1" x-text="simResult?.simulasi?.posisi_rekomendasi ?? '-'"></div>
+                                    <div class="text-xs font-extrabold tracking-widest mt-1" x-text="shortPos(simResult?.simulasi?.posisi_rekomendasi)"></div>
                                 </div>
                                 <div class="w-24 h-24 rounded-2xl overflow-hidden bg-white/60 border border-white/80 flex items-center justify-center">
-                                    @if($pemain->foto_path)
-                                        <img src="{{ $pemain->foto_path }}" alt="{{ $pemain->nama }}" class="w-full h-full object-cover">
+                                    @if($simFotoSrc)
+                                        <img src="{{ $simFotoSrc }}" alt="{{ $pemain->nama }}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                        <span class="text-2xl font-black opacity-75" style="display:none">{{ $simInitials }}</span>
                                     @else
-                                        <span class="text-4xl">⚽</span>
+                                        <span class="text-2xl font-black opacity-75">{{ $simInitials }}</span>
                                     @endif
                                 </div>
                             </div>
                             <div class="mt-3 pt-2 border-t border-black/15 text-center">
-                                <div class="font-black text-base uppercase">{{ $pemain->nama }}</div>
+                                <div class="font-black text-base uppercase truncate">{{ $pemain->nama }}</div>
                                 <div class="text-[11px] font-semibold opacity-75">
                                     Selisih OVR: <span x-text="(simResult?.selisih?.selisih_ovr >= 0 ? '+' : '') + (simResult?.selisih?.selisih_ovr ?? 0)"></span>
                                 </div>
                             </div>
+                            <div class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm font-bold border-t border-black/15 pt-3">
+                                <template x-for="key in simStatKeys()" :key="key">
+                                    <div class="flex items-center justify-between">
+                                        <span class="opacity-75 text-xs" x-text="key"></span>
+                                        <span x-text="simResult?.simulasi?.stat_kartu?.[key] ?? '–'"></span>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
+                        <button type="button" @click="simMode = false" class="mt-3 text-xs font-bold text-indigo-700 hover:underline">
+                            ← Kembali ke Kartu Asli
+                        </button>
                     </div>
 
                     @if($prediksi['kelengkapan'] < 1.0 || $prediksi['catatan'])
@@ -203,6 +229,8 @@
                         </template>
                     </div>
 
+                    <div x-show="simError" x-cloak class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold" x-text="simError"></div>
+
                     <template x-if="simResult">
                         <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-sm space-y-2">
                             <div class="font-bold text-indigo-900">
@@ -224,6 +252,10 @@
                     </div>
 
                     <div x-show="aiLoading" class="text-sm text-slate-500 py-6 text-center">Menyusun penjelasan analitis...</div>
+                    <div x-show="aiError" x-cloak class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between gap-2">
+                        <span x-text="aiError"></span>
+                        <button type="button" @click="aiError = ''; loadPenjelasan()" class="underline font-bold">Coba Lagi</button>
+                    </div>
 
                     <template x-if="penjelasan && !aiLoading">
                         <div class="space-y-4 text-sm">
@@ -296,25 +328,43 @@ function pemainDetailApp() {
         tab: 'cf',
         simMode: false,
         simLoading: false,
-        simScores: @json($skorPemain),
+        simError: '',
+        simScores: @json($skorPemain ?: (object)[]),
         simResult: null,
         aiLoading: false,
+        aiError: '',
         penjelasan: null,
+        shortPos(pos) {
+            const map = { KIPER: 'GK', BEK_TENGAH: 'CB', BEK_SAYAP: 'FB', GELANDANG_BERTAHAN: 'CDM', GELANDANG_SERANG: 'CAM', WINGER: 'WG', STRIKER: 'ST' };
+            return map[pos] || 'POS';
+        },
+        simStatKeys() {
+            return this.simResult?.simulasi?.posisi_rekomendasi === 'KIPER'
+                ? ['DIV', 'HAN', 'KIC', 'REF', 'SPD', 'POS']
+                : ['PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY'];
+        },
         async runSimulasi() {
             this.simLoading = true;
+            this.simError = '';
             try {
                 const res = await fetch('{{ route("api.simulasi") }}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                     },
                     body: JSON.stringify({ id_pemain: {{ $pemain->id }}, override: this.simScores }),
                 });
+                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    this.simResult = await res.json();
+                    this.simResult = data;
                     this.simMode = true;
+                } else {
+                    this.simError = data.detail || data.message || `Gagal menghitung simulasi (HTTP ${res.status}).`;
                 }
+            } catch (e) {
+                this.simError = 'Gagal terhubung ke server saat menghitung simulasi.';
             } finally {
                 this.simLoading = false;
             }
@@ -322,18 +372,25 @@ function pemainDetailApp() {
         async loadPenjelasan() {
             if (this.penjelasan || this.aiLoading) return;
             this.aiLoading = true;
+            this.aiError = '';
             try {
                 const res = await fetch('{{ route("api.penjelasan") }}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                     },
                     body: JSON.stringify({ id_pemain: {{ $pemain->id }} }),
                 });
+                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    this.penjelasan = await res.json();
+                    this.penjelasan = data;
+                } else {
+                    this.aiError = data.detail || data.message || `Gagal memuat penjelasan (HTTP ${res.status}).`;
                 }
+            } catch (e) {
+                this.aiError = 'Gagal terhubung ke server saat menyusun penjelasan.';
             } finally {
                 this.aiLoading = false;
             }

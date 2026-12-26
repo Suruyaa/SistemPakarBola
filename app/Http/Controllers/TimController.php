@@ -37,7 +37,14 @@ class TimController extends Controller
             ->select('t.*', 'f.nama as nama_formasi')
             ->get();
 
-        return view('pages.tim.index', compact('formasiList', 'slots', 'pemainList', 'posisiList', 'timTersimpan'));
+        $timPemainMap = DB::table('tim_pemain as tp')
+            ->join('pemain as p', 'p.id', '=', 'tp.id_pemain')
+            ->whereIn('tp.id_tim', $timTersimpan->pluck('id'))
+            ->select('tp.id_tim', 'tp.id_slot', 'tp.id_pemain', 'p.nama as nama_pemain', 'p.foto_path')
+            ->get()
+            ->groupBy('id_tim');
+
+        return view('pages.tim.index', compact('formasiList', 'slots', 'pemainList', 'posisiList', 'timTersimpan', 'timPemainMap'));
     }
 
     public function storeFormasi(Request $request)

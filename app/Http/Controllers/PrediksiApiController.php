@@ -198,9 +198,9 @@ class PrediksiApiController extends Controller
             }
         }
 
-        $apiKey = env('GEMINI_API_KEY', '');
-        $model = env('GEMINI_MODEL', 'gemini-flash-lite-latest');
-        $timeout = (int) env('GEMINI_TIMEOUT_SECONDS', 15);
+        $apiKey = (string) config('services.gemini.key', '');
+        $model = (string) config('services.gemini.model', 'gemini-flash-lite-latest');
+        $timeout = (int) config('services.gemini.timeout', 15);
 
         if ($apiKey && !str_contains(strtolower($apiKey), 'dummy') && !str_contains(strtolower($apiKey), 'isi_api_key')) {
             try {
